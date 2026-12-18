@@ -1,4 +1,3 @@
-import json
 import unittest
 from unittest.mock import Mock, patch
 
@@ -6,47 +5,27 @@ from EmotionDetection import emotion_detector
 
 
 class TestEmotionDetection(unittest.TestCase):
-    def run_emotion_test(self, text, dominant_emotion):
-        emotions = {
-            "anger": 0.1,
-            "disgust": 0.1,
-            "fear": 0.1,
-            "joy": 0.1,
-            "sadness": 0.1,
-        }
-        emotions[dominant_emotion] = 0.9
-
-        mock_response = Mock()
-        mock_response.status_code = 200
-        mock_response.text = json.dumps({
-            "emotionPredictions": [{"emotion": emotions}]
-        })
-
-        with patch(
-            "EmotionDetection.emotion_detection.requests.post",
-            return_value=mock_response,
-        ):
-            result = emotion_detector(text)
-
-        self.assertEqual(result["dominant_emotion"], dominant_emotion)
+    def assert_dominant_emotion(self, text, expected_emotion):
+        result = emotion_detector(text)
+        self.assertEqual(result["dominant_emotion"], expected_emotion)
 
     def test_joy(self):
-        self.run_emotion_test("I am glad this happened", "joy")
+        self.assert_dominant_emotion("I am glad this happened", "joy")
 
     def test_anger(self):
-        self.run_emotion_test("I am really mad about this", "anger")
+        self.assert_dominant_emotion("I am really mad about this", "anger")
 
     def test_disgust(self):
-        self.run_emotion_test(
+        self.assert_dominant_emotion(
             "I feel disgusted just hearing about this",
             "disgust",
         )
 
     def test_sadness(self):
-        self.run_emotion_test("I am so sad about this", "sadness")
+        self.assert_dominant_emotion("I am so sad about this", "sadness")
 
     def test_fear(self):
-        self.run_emotion_test(
+        self.assert_dominant_emotion(
             "I am really afraid that this will happen",
             "fear",
         )
